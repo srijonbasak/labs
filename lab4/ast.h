@@ -53,7 +53,12 @@ public:
 
         string idx_temp = index->generate_code(outcode, symbol_to_temp, temp_count, label_count);
         string idx_result = "t" + to_string(temp_count++);
-        outcode << idx_result << " = " << idx_temp << endl;
+        int size = 4;
+        if (node_type == "float" || node_type == "double"){
+            size = 8;
+        }
+
+        outcode << idx_result << " = " << idx_temp << " * " << size << endl;
 
         return idx_result;
     }
@@ -476,8 +481,7 @@ public:
 
 // Declaration node
 
-class DeclNode : public StmtNode
-{
+class DeclNode : public StmtNode{
 private:
     string type;
     vector<pair<string, int>> vars; // Variable name and array size (0 for regular vars)
@@ -497,12 +501,6 @@ public:
         {
             string var_name = var.first;
             int array_size = var.second;
-
-            // Assign a temp name to this variable if it doesn't have one yet
-            if (symbol_to_temp.find(var_name) == symbol_to_temp.end())
-            {
-                symbol_to_temp[var_name] = var.first;
-            }
 
             if (array_size > 0)
             {
